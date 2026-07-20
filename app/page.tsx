@@ -41,7 +41,7 @@ type MessageHistoryItem = {
 };
 
 const CONTRACT_ADDRESS = SIMPLE_STORAGE_ADDRESS;
-const BSC_TESTNET_CHAIN_ID = 97n;
+const BSC_TESTNET_CHAIN_ID = 97;
 const BSC_TESTNET_CHAIN_ID_HEX = "0x61";
 const BSC_TESTNET_EXPLORER = "https://testnet.bscscan.com";
 const BSC_TESTNET_PARAMS = {
@@ -84,15 +84,16 @@ export default function Home() {
   }
 
   useEffect(() => {
-    const ethereum = window.ethereum;
+    const ethereumProvider = window.ethereum;
 
-    if (!ethereum) {
+    if (!ethereumProvider) {
+      setStatus("MetaMask is not installed.");
       return;
     }
 
     async function refreshWalletState() {
       try {
-        const accounts = (await ethereum.request({
+        const accounts = (await ethereumProvider.request({
           method: "eth_accounts",
         })) as string[];
 
@@ -106,21 +107,28 @@ export default function Home() {
           return;
         }
 
-        const provider = new BrowserProvider(ethereum);
+        const provider = new BrowserProvider(ethereumProvider);
         const network = await provider.getNetwork();
         const address = accounts[0];
         const walletBalance = await provider.getBalance(address);
 
-        const onBscTestnet = network.chainId === BSC_TESTNET_CHAIN_ID;
+        const onBscTestnet =
+          Number(network.chainId) === BSC_TESTNET_CHAIN_ID;
 
         setWalletAddress(address);
         setBalance(Number(formatEther(walletBalance)).toFixed(4));
         setIsCorrectNetwork(onBscTestnet);
 
         if (!onBscTestnet) {
-          setNetworkName(`Wrong network — chain ID ${network.chainId.toString()}`);
-          setStatus("Please switch MetaMask to BNB Smart Chain Testnet.");
-          setMessage("The contract is unavailable on the selected network.");
+          setNetworkName(
+            `Wrong network — chain ID ${network.chainId.toString()}`
+          );
+          setStatus(
+            "Please switch MetaMask to BNB Smart Chain Testnet."
+          );
+          setMessage(
+            "The contract is unavailable on the selected network."
+          );
           return;
         }
 
@@ -135,7 +143,6 @@ export default function Home() {
         const storedMessage = await contract.getMessage();
 
         setMessage(storedMessage || "No message stored yet.");
-        await loadMessageHistory(provider);
         setStatus("Wallet connected successfully");
       } catch (error) {
         console.error("Wallet refresh error:", error);
@@ -143,22 +150,36 @@ export default function Home() {
       }
     }
 
-    const handleAccountsChanged = (..._args: unknown[]) => {
+    function handleAccountsChanged() {
       void refreshWalletState();
-    };
+    }
 
-    const handleChainChanged = (..._args: unknown[]) => {
+    function handleChainChanged() {
       void refreshWalletState();
-    };
+    }
 
     void refreshWalletState();
 
-    ethereum.on?.("accountsChanged", handleAccountsChanged);
-    ethereum.on?.("chainChanged", handleChainChanged);
+    ethereumProvider.on?.(
+      "accountsChanged",
+      handleAccountsChanged
+    );
+
+    ethereumProvider.on?.(
+      "chainChanged",
+      handleChainChanged
+    );
 
     return () => {
-      ethereum.removeListener?.("accountsChanged", handleAccountsChanged);
-      ethereum.removeListener?.("chainChanged", handleChainChanged);
+      ethereumProvider.removeListener?.(
+        "accountsChanged",
+        handleAccountsChanged
+      );
+
+      ethereumProvider.removeListener?.(
+        "chainChanged",
+        handleChainChanged
+      );
     };
   }, []);
 
@@ -263,7 +284,7 @@ export default function Home() {
     const network = await provider.getNetwork();
     const walletBalance = await provider.getBalance(address);
 
-    const onBscTestnet = network.chainId === BSC_TESTNET_CHAIN_ID;
+    const onBscTestnet = Number(network.chainId) === BSC_TESTNET_CHAIN_ID
 
     setIsCorrectNetwork(onBscTestnet);
     setNetworkName(
@@ -376,7 +397,7 @@ export default function Home() {
 
       setTransactionHash("");
 
-      if (network.chainId !== BSC_TESTNET_CHAIN_ID) {
+      if (Number(network.chainId) !== BSC_TESTNET_CHAIN_ID) {
         setStatus("Please switch MetaMask to BNB Smart Chain Testnet.");
         return;
       }
