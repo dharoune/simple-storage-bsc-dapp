@@ -92,8 +92,15 @@ export default function Home() {
     }
 
     async function refreshWalletState() {
+      const activeEthereum = window.ethereum;
+
+      if (!activeEthereum) {
+        setStatus("MetaMask is not installed.");
+        return;
+      }
+
       try {
-        const accounts = (await ethereumProvider.request({
+        const accounts = (await activeEthereum.request({
           method: "eth_accounts",
         })) as string[];
 
@@ -107,7 +114,7 @@ export default function Home() {
           return;
         }
 
-        const provider = new BrowserProvider(ethereumProvider);
+        const provider = new BrowserProvider(activeEthereum);
         const network = await provider.getNetwork();
         const address = accounts[0];
         const walletBalance = await provider.getBalance(address);
@@ -298,19 +305,21 @@ export default function Home() {
 
   async function switchToBscTestnet() {
     try {
-      if (!window.ethereum) {
+      const activeEthereum = window.ethereum;
+
+      if (!activeEthereum) {
         setStatus("MetaMask is not installed.");
         return;
       }
 
       setStatus("Requesting network switch...");
 
-      await window.ethereum.request({
+      await activeEthereum.request({
         method: "wallet_switchEthereumChain",
         params: [{ chainId: BSC_TESTNET_CHAIN_ID_HEX }],
       });
 
-      const provider = new BrowserProvider(window.ethereum);
+      const provider = new BrowserProvider(activeEthereum);
       await loadMessageHistory(provider);
       setStatus("Switched to BNB Smart Chain Testnet.");
     } catch (error: unknown) {
@@ -321,7 +330,14 @@ export default function Home() {
 
       if (providerError.code === 4902) {
         try {
-          await window.ethereum.request({
+          const activeEthereum = window.ethereum;
+
+          if (!activeEthereum) {
+            setStatus("MetaMask is not installed.");
+            return;
+          }
+
+          await activeEthereum.request({
             method: "wallet_addEthereumChain",
             params: [BSC_TESTNET_PARAMS],
           });
