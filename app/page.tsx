@@ -8,7 +8,10 @@ import {
   type Signer,
 } from "ethers";
 import { useEffect, useState } from "react";
-import SimpleStorageArtifact from "../../artifacts/contracts/SimpleStorage.sol/SimpleStorage.json";;
+import {
+  SIMPLE_STORAGE_ABI,
+  SIMPLE_STORAGE_ADDRESS,
+} from "../lib/simpleStorage";
 
 declare global {
   interface Window {
@@ -37,7 +40,7 @@ type MessageHistoryItem = {
   transactionHash: string;
 };
 
-const CONTRACT_ADDRESS = "0x9a65Df941CCCFd34FD8c7479ed6531Bef49fa760";
+const CONTRACT_ADDRESS = SIMPLE_STORAGE_ADDRESS;
 const BSC_TESTNET_CHAIN_ID = 97n;
 const BSC_TESTNET_CHAIN_ID_HEX = "0x61";
 const BSC_TESTNET_EXPLORER = "https://testnet.bscscan.com";
@@ -125,7 +128,7 @@ export default function Home() {
 
         const contract = new Contract(
           CONTRACT_ADDRESS,
-          SimpleStorageArtifact.abi,
+          SIMPLE_STORAGE_ABI,
           provider
         );
 
@@ -179,7 +182,7 @@ export default function Home() {
 
         contract = new Contract(
           CONTRACT_ADDRESS,
-          SimpleStorageArtifact.abi,
+          SIMPLE_STORAGE_ABI,
           provider
         );
 
@@ -210,7 +213,7 @@ export default function Home() {
 
       const contract = new Contract(
         CONTRACT_ADDRESS,
-        SimpleStorageArtifact.abi,
+        SIMPLE_STORAGE_ABI,
         provider
       );
 
@@ -333,7 +336,7 @@ export default function Home() {
       const provider = new BrowserProvider(window.ethereum);
       const contract = new Contract(
         CONTRACT_ADDRESS,
-        SimpleStorageArtifact.abi,
+        SIMPLE_STORAGE_ABI,
         signer ?? provider
       );
 
@@ -412,7 +415,7 @@ export default function Home() {
 
       const provider = new BrowserProvider(window.ethereum);
       const signer = await provider.getSigner();
-      const contract = new Contract(CONTRACT_ADDRESS, SimpleStorageArtifact.abi, signer);
+      const contract = new Contract(CONTRACT_ADDRESS, SIMPLE_STORAGE_ABI, signer);
 
       setStatus("Please confirm the transaction in MetaMask...");
 
