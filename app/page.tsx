@@ -40,7 +40,7 @@ type MessageHistoryItem = {
   transactionHash: string;
 };
 
-const CONTRACT_ADDRESS = SIMPLE_STORAGE_ADDRESS;
+const CONTRACT_ADDRESS: string = SIMPLE_STORAGE_ADDRESS;
 const BSC_TESTNET_CHAIN_ID = 97;
 const BSC_TESTNET_CHAIN_ID_HEX = "0x61";
 const BSC_TESTNET_EXPLORER = "https://testnet.bscscan.com";
